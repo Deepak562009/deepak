@@ -1,0 +1,26 @@
+services:
+  postgis:
+    image: postgis/postgis:16-3.4
+    container_name: bhuvanrakshak-postgis
+    environment:
+      POSTGRES_DB: bhuvanrakshak
+      POSTGRES_USER: bhuvan
+      POSTGRES_PASSWORD: bhuvan_secure_password
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ./backend/db/postgis_schema.sql:/docker-entrypoint-initdb.d/01_schema.sql:ro
+
+  backend:
+    build: ./backend
+    container_name: bhuvanrakshak-backend
+    environment:
+      DATABASE_URL: postgresql+psycopg2://bhuvan:bhuvan_secure_password@postgis:5432/bhuvanrakshak
+    ports:
+      - "8000:8000"
+    depends_on:
+      - postgis
+
+volumes:
+  pgdata:
